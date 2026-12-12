@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "e39logger")(type "KiCad")(uri "${KIPRJMOD}/lib/e39logger.kicad_sym")(options "")(descr "e39logger project symbols"))
+)

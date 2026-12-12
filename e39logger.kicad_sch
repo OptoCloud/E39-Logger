@@ -1,0 +1,224 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "a54bedf9-4f0d-5d19-a361-dad68934b81f")
+	(paper "A4")
+	(title_block
+		(title "E39 bus logger")
+		(date "2026-11-28")
+		(rev "B")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25.4 38.1)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "02153e9d-17fa-513a-981d-7d75037299ae")
+		(property "Sheetname" "Power input, limiter and regulators"
+			(at 25.4 37.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "e39logger-power.kicad_sch"
+			(at 25.4 64.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "e39logger"
+				(path "/a54bedf9-4f0d-5d19-a361-dad68934b81f"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 88.9 38.1)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b126a7a2-60d0-5165-9cd6-a214b2ccfd47")
+		(property "Sheetname" "Bus interfaces: I-bus, K-bus, CAN (receive only) and D-bus"
+			(at 88.9 37.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "e39logger-buses.kicad_sch"
+			(at 88.9 64.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "e39logger"
+				(path "/a54bedf9-4f0d-5d19-a361-dad68934b81f"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.4 38.1)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "6fa1b30c-988a-5153-b855-2c7abff8f6c8")
+		(property "Sheetname" "Processor, USB and test points"
+			(at 152.4 37.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "e39logger-mcu.kicad_sch"
+			(at 152.4 64.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "e39logger"
+				(path "/a54bedf9-4f0d-5d19-a361-dad68934b81f"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 215.9 38.1)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b82593a5-674a-50a3-a4c5-9ad774803fd1")
+		(property "Sheetname" "Storage, GPS, motion sensor, clock and FRAM"
+			(at 215.9 37.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "e39logger-periph.kicad_sch"
+			(at 215.9 64.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "e39logger"
+				(path "/a54bedf9-4f0d-5d19-a361-dad68934b81f"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 76.2)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "db2588fa-b5f9-5950-8f08-25aa4bb8d976")
+		(property "Sheetname" "Optional LTE modem"
+			(at 25.4 75.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "e39logger-lte.kicad_sch"
+			(at 25.4 102.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "e39logger"
+				(path "/a54bedf9-4f0d-5d19-a361-dad68934b81f"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

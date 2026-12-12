@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+
+# Simulation scratch output (result tables and plots are tracked, the docs cite them)
+sim/*.raw
+sim/*.cir
+sim/*.log
+
+# KiCad generated and local files
+*.kicad_prl
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*.kicad_pro-bak
+*-backups/
+fp-info-cache
+.history/
+
+# Build and fabrication output, working copies of the board
+fab/
+archive/
+gerbers/
+*.zip
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local tool settings
+.claude/
+
+# Manufacturer datasheets are not redistributed, see docs/datasheets/README.md
+docs/datasheets/*
+!docs/datasheets/README.md
