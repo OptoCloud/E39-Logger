@@ -602,15 +602,31 @@ def route_net(net):
     mx, my = sum(p['x'] for p in plist) / len(plist), sum(p['y'] for p in plist) / len(plist)
     first = min(plist, key=lambda p: abs(p['x'] - mx) + abs(p['y'] - my))
     done, rest = [first], [p for p in plist if p is not first]
+    base, moved = set(t), 0
     t.update(pad_nodes(first))
     while rest:
         d, i, j = min((math.hypot(q['x'] - c['x'], q['y'] - c['y']), i, j) for i, q in enumerate(rest) for j, c in enumerate(done))
         q, c = rest.pop(i), done[j]
         if not any(s in t for s in pad_nodes(q)):
-            connect(net, q, [(c['x'], c['y'])], kind)
+            ok = connect(net, q, [(c['x'], c['y'])], kind)
+            if not ok and len(done) == 1 and moved < 4 and WHY[0] == 'search limit' and again and again[-1][1] is q:
+                # nothing has reached the starting pad yet, and this pad could leave but not arrive: the starting
+                # pad is probably the one that is shut in.  Start from this pad, the old start becomes one more pad to join.
+                again.pop()
+                old = done[0]
+                t.clear()
+                t.update(base)
+                t.update(pad_nodes(q))
+                done, moved = [q], moved + 1
+                rest.append(old)
+                print('    %s: start moved from %s.%s to %s.%s' % (net, old['ref'], old['num'], q['ref'], q['num']), flush=True)
+                continue
         else:
             t.update(pad_nodes(q))
-        done.append(q)
+        # only a pad that is joined may serve as the aiming point for the next one: aiming at a pad that was put
+        # off keeps the search window away from the tree, and every pad after it fails in turn
+        if any(s in t for s in pad_nodes(q)):
+            done.append(q)
 
 
 def netlength(net):
@@ -782,7 +798,7 @@ def main():
 
     def phase(title, sel):
         ns = sorted(sel, key=lambda n: length[n])
-        print('%s: %d nets' % (title, len(ns)))
+        print('%s: %d nets (%.0f s so far)' % (title, len(ns), time.time() - t0), flush=True)
         for n in ns:
             route_net(n)
             names.remove(n)
@@ -792,6 +808,13 @@ def main():
     if not args:
         ground_vias()
     phase('heavy supply and vehicle-side nets', [n for n in names if kind_of(n) in ('vp', 'w', 'vs')])
+    # a heavy supply net that cannot be laid is a placement fault: say so now, not after an hour of retries
+    off = sorted({n for n, _, _, _ in again if kind_of(n) in ('vp', 'w')})
+    n_off = sum(1 for n, _, _, _ in again if kind_of(n) in ('vp', 'w'))
+    if n_off > 3 and '--carry-on' not in sys.argv:
+        print('stopped: %d connections of heavy supply nets could not be made (%s).' % (n_off, ', '.join(off)))
+        print('The placement has to change.  --carry-on routes the rest anyway.  Nothing was saved.')
+        sys.exit(2)
     phase('nets that are easily walled in', [n for n in names if kind_of(n) == 's' and any(fnmatch.fnmatchcase(n, f) for f in FIRST)])
     phase('short nets', [n for n in names if kind_of(n) == 's' and length[n] < 8])
     phase('supply rails', [n for n in names if kind_of(n) == 'p'])

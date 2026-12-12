@@ -39,10 +39,16 @@ RAILS = set(design.RAILS)
 # Unfiltered zone (owner's rule, 2026-12-12): the power header and everything on the car's 12 V before the
 # limiters sits in this corner.  gap_pcb.py draws the isolation gap along its two inner sides, GAP_W wide,
 # with ground vias on the far side.  No other block's area reaches into it.
-DIRTY = (0.0, 43.0, 46.0, H)        # x0, y0, x1, y1
+DIRTY = (0.0, 40.0, 46.0, H)        # x0, y0, x1, y1
 GAP_W = 1.0
-DIRTY_AREA = (13.9, 44, 45, 73)     # where the parts of the unfiltered blocks may sit: a hard limit
+DIRTY_AREA = (13.9, 41, 45, 73)     # where the parts of the unfiltered blocks may sit: a hard limit
 DIRTY_BLOCKS = {('power', 0), ('buses', 2)}
+# Strips kept free of parts so that tracks can leave fine-pitch pin rows (found by routing: with parts in them the
+# router could not join the clock chip under the processor, nor the USB socket's pins).  x0, y0, x1, y1
+CHANNELS = [(50.0, 24.2, 70.0, 28.4),       # below the processor module's bottom pin row
+            (46.3, 7.5, 50.3, 24.2),        # beside its left pin column, below its two decoupling capacitors
+            (69.8, 9.0, 73.8, 24.2),        # beside its right pin column, below the sense dividers at IO1 and IO2
+            (106.6, 40.3, 111.4, 51.0)]     # between the modem and the USB socket
 # nets where every millimetre counts: megohm divider nodes, feedback and timing pins, RF, reset
 HIZ = re.compile(r'.*_(DIV|FB|SS|RT|BOOT)$|^BUS_REF1?$|^ESP_EN$|^GPS_(RF|ANT|BIAS|VRF)$|^LTE_(RF|ANT)$|^(LIM|IGL)_GS?$|^MUX_PR1$|^MMC_(CLK_R|VDDI)$')
 
@@ -89,14 +95,19 @@ def buck(u, x, y, cin1, cin2, hf, d, boot, ren, rrt, css, rfb_top, rfb_bot, l, c
         css: (270, dict(at=(x + 4.75, y + 1.3))),       # SS pad up, against pin 6
         rfb_bot: (180, dict(at=(x + 1.9, y + 4.1))),    # FB pad directly below pin 5
         rfb_top: (180, dict(at=(x + 5.1, y + 4.1))),
-        l: (0, dict(at=(x + 13.5, y + 2.0))),
-        cout1: (0, dict(at=(x + 22.5, y + 0.3))),       # output capacitors against the inductor's output pad
-        cout2: (0, dict(at=(x + 22.5, y + 3.7))),
+        l: (0, dict(at=(x + 13.0, y + 2.0))),
+        cout1: (0, dict(at=(x + 21.7, y + 0.3))),       # output capacitors against the inductor's output pad
+        cout2: (0, dict(at=(x + 21.7, y + 3.7))),
     }
 
 
-# the buck regulators are no longer fixed cells: optimize_pcb.py arranges them from their current loops
+# The two buck regulators are fixed cells again (2026-12-12): the search left their input capacitors, diode and
+# inductor 6 to 13 mm from the IC.  Both face the same way: 12 V in from the left (the gap to the unfiltered
+# corner is at x = 46), output to the right (modem and 3.3 V loads).  Inductor centres 17 mm apart.
 CELLS = {}
+CELLS.update(buck('U4', 58, 47.5, 'C22', 'C23', 'C66', 'D7', 'C28', 'R15', 'R16', 'C24', 'R17', 'R18', 'L2', 'C25', 'C26'))
+CELLS.update(buck('U2', 58, 64.5, 'C8', 'C9', 'C65', 'D6', 'C27', 'R6', 'R7', 'C10', 'R8', 'R9', 'L1', 'C11', 'C12'))
+BUCK_CELLS = frozenset(CELLS)
 BUCK_LTE = ['U4', 'C22', 'C23', 'C66', 'D7', 'C28', 'R15', 'R16', 'C24', 'R17', 'R18', 'L2', 'C25', 'C26']
 CELLS.update({
     # GPS antenna line, straight from RF_IN (108.0, 12.0) to the jack: DC block in line, bias inductor's hot pad
@@ -139,7 +150,7 @@ AREAS = {
     ('lte', 1): (70, 23.6, 94, 34),           # level shifter
 }
 # parts that belong with another block than the one they are listed in
-BLOCK = {'C20': ('buses', 1), 'C21': ('buses', 1), 'C65': ('power', 1), 'C67': ('periph', 3), 'C68': ('periph', 0),
+BLOCK = {'C20': ('buses', 1), 'C21': ('buses', 1), 'C65': ('power', 1), 'C27': ('power', 1), 'C67': ('periph', 3), 'C68': ('periph', 0),
          'C69': ('periph', 0), 'C70': ('periph', 0), 'C73': ('lte', 0), 'C74': ('lte', 0), 'C75': ('lte', 0),
          'R19': ('power', 0), 'R22': ('buses', 1), 'R26': ('buses', 1),
          # not part of the unfiltered corner: kept on the clean side of the gap, in the regulator strip

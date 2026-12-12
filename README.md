@@ -4,9 +4,9 @@ Open hardware design for a permanently installed data logger for a 2003 BMW E39 
 engine). It is built around an ESP32-S3 and records the I-bus, K-bus, D-bus and CAN, plus GPS
 position and inertial data, to soldered eMMC storage. An LTE modem is an optional fit.
 
-![First-pass board render](docs/renders/render-top.png)
+![Board render](docs/renders/render-top.png)
 
-*Render of the board as it stands (2026-12-12). The layout is being redone, see Status.*
+*Render of the board as it stands (2026-12-12): 120 x 74 mm, the unfiltered 12 V parts in the lower left corner behind the isolation gap.*
 
 The design is read-only on CAN, I-bus and K-bus by construction: the board has no transmit path
 for them. The D-bus is the only bus with a driver, and that driver is powered from switched
@@ -18,9 +18,11 @@ activity, ignition, motion or a timer.
 **Work in progress. Not reviewed, not fabricated, never connected to a car.**
 
 - Schematic: captured in KiCad 10, passes the electrical rules check.
-- Board: six layers. The board file is 126 x 74 mm with the fuses removed and separate power and
-  bus headers. A re-layout on 120 x 74 mm, with the unfiltered 12 V parts in their own corner
-  behind an isolation gap, is in progress (`docs/design-decisions.md`, last sections).
+- Board: six layers, 120 x 74 mm, placed and routed by script, separate power and bus headers,
+  no fuse on the board. The unfiltered 12 V parts sit in their own corner behind an isolation
+  gap. The design rule check shows no open connection, short or clearance error
+  (`docs/design-decisions.md`, last sections). No production files have been made from this
+  layout.
 - Validation: the gates in `docs/validation-gates.md` are open. The simulations are screening
   evidence only. No bench measurement exists.
 - Firmware: not started.

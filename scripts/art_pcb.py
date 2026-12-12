@@ -19,14 +19,15 @@ import design
 
 BOARD = os.path.join(design.PROJ, design.NAME + '.kicad_pcb')
 PRO = os.path.join(design.PROJ, design.NAME + '.kicad_pro')
-X0, Y0, W = 100.0, 60.0, 126.0
+X0, Y0, W = 100.0, 60.0, 120.0
+SHIFT = -3.0                    # the drawing was laid out for a 126 mm board: moved to stay centred
 LAYER = 'B.SilkS'
 FACE = 'Microsoft Sans Serif'
 OUT = []
 
 
 def P(x, y):
-    return (X0 + W - x, Y0 + y)
+    return (X0 + W - (x + SHIFT), Y0 + y)
 
 
 def line(a, b, w=0.35):

@@ -79,7 +79,7 @@ def main():
     pl = pp.Placer(board)
     parts = pl.parts
     refs = sorted(parts)
-    fixed = {r for r in refs if r in ANCHORS or r in FIXED_EXTRA}
+    fixed = {r for r in refs if r in ANCHORS or r in FIXED_EXTRA or r in pp.BUCK_CELLS}
     mov = [r for r in refs if r not in fixed]
 
     OFF, BOX, CEN = {}, {}, {}
@@ -122,14 +122,22 @@ def main():
         cout = [r for r in refs if r[0] == 'C' and two_pin(r) and pads_on(r, out) and pads_on(r, 'GND') and pl.owner.get(r) == ic]
         big = sorted(cin, key=lambda r: -(parts[r].box[2] - parts[r].box[0]))
         for c in big:
-            terms.append(('loop', 8.0, [pads_on(c, vin), pads_on(ic, vin), pads_on(ic, sw), pads_on(dio, sw), pads_on(dio, 'GND'), pads_on(c, 'GND')], 'loops'))
+            terms.append(('loop', 30.0, [pads_on(c, vin), pads_on(ic, vin), pads_on(ic, sw), pads_on(dio, sw), pads_on(dio, 'GND'), pads_on(c, 'GND')], 'loops'))
+            terms.append(('pair', 20.0, (pads_on(c, vin), pads_on(ic, vin)), 'loops'))      # input capacitor at the VIN pin
         for c in cout:
-            terms.append(('loop', 5.0, [pads_on(ic, sw), pads_on(ind, sw), pads_on(ind, out), pads_on(c, out), pads_on(c, 'GND'), pads_on(dio, 'GND')], 'loops'))
-            terms.append(('pair', 5.0, (pads_on(c, out), pads_on(ind, out)), 'loops'))     # output capacitor at the inductor
+            terms.append(('loop', 15.0, [pads_on(ic, sw), pads_on(ind, sw), pads_on(ind, out), pads_on(c, out), pads_on(c, 'GND'), pads_on(dio, 'GND')], 'loops'))
+            terms.append(('pair', 10.0, (pads_on(c, out), pads_on(ind, out)), 'loops'))     # output capacitor at the inductor
+        # the switch node itself: inductor and diode pad to pad with the SW pin, bootstrap capacitor across BOOT and SW
+        terms.append(('pair', 25.0, (pads_on(ic, sw), pads_on(ind, sw)), 'loops'))
+        terms.append(('pair', 25.0, (pads_on(ic, sw), pads_on(dio, sw)), 'loops'))
+        boot = [r for r in on if r[0] == 'C' and two_pin(r) and other_net(r, sw) not in RAILS and other_net(r, sw) != 'GND' and pads_on(ic, other_net(r, sw))]
+        for c in boot:
+            terms.append(('pair', 25.0, (pads_on(c, other_net(c, sw)), pads_on(ic, other_net(c, sw))), 'loops'))
+            terms.append(('pair', 12.0, (pads_on(c, sw), pads_on(ic, sw)), 'loops'))
         gnd = [pads_on(c, 'GND') for c in big[:2]] + [pads_on(dio, 'GND')] + [pads_on(c, 'GND') for c in cout] + [pads_on(ic, 'GND')]
-        terms.append(('loop', 4.0, gnd, 'loops'))
-        power |= {ic, dio, ind} | set(cin) | set(cout)
-        print('regulator %s: switch node %s, diode %s, inductor %s, in %s (%s), out %s (%s)' % (ic, sw, dio, ind, vin, ' '.join(big), out, ' '.join(cout)))
+        terms.append(('loop', 10.0, gnd, 'loops'))
+        power |= {ic, dio, ind} | set(cin) | set(cout) | set(boot)
+        print('regulator %s: switch node %s, diode %s, inductor %s, boot %s, in %s (%s), out %s (%s)' % (ic, sw, dio, ind, ' '.join(boot), vin, ' '.join(big), out, ' '.join(cout)))
     for net, pads in netpads.items():
         if net == 'GND':
             continue
@@ -263,6 +271,7 @@ def main():
 
     CROWD = [300.0]
     hole_rects = [(x - pp.HOLE_KEEP, y - pp.HOLE_KEEP, x + pp.HOLE_KEEP, y + pp.HOLE_KEEP) for x, y in pp.HOLES]
+    hole_rects += list(pp.CHANNELS)
     rects = {r: rect(r) for r in refs}
 
     def crowd(r, rc):

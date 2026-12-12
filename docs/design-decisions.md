@@ -327,7 +327,7 @@ Mating housings 43025-0600 (C293525) and 43025-0800 (C127351), crimp terminals 4
 
 Why two and not one per bus: the power harness and the bus harness are separate cable runs, the pins that see the load dump are no longer beside bus pins, and each can be unplugged alone. One connector per bus was rejected: I-bus, K-bus and D-bus would be three identical one-wire connectors, and plugging the D-bus lead into the wrong one would put the board's only transmitter on a read-only bus.
 
-## Layout being redone on a smaller outline (2026-12-12, in progress)
+## Layout redone on a smaller outline (2026-12-12)
 
 With the fuse holders gone the outline goes from 126 x 74 to 120 x 74 mm. The height stays: the right edge (three antenna jacks, USB, SIM) needs it.
 
@@ -339,5 +339,15 @@ Owner's rules for this pass:
 - The annealing runs are separate processes run side by side (8 runs by default), the best is kept.
 - Block areas are no longer hand-typed walls. Each block has a region sized from its parts that moves and changes shape during the search; a part outside its region and overlapping regions cost points. `AREAS` in `place_pcb.py` is only the starting point. The board edge, the mounting holes and the unfiltered corner remain hard limits.
 
-State of the files while this is in progress: `e39logger.kicad_pcb` is the 126 x 74 mm board with the fuses removed and the two headers fitted in place (rule check clean apart from the one open +3V3_BUCK connection that was there before). `archive/e39logger-placed.kicad_pcb` is the new 120 x 74 mm placement, not yet routed. The scripts already describe the new outline.
+What it took to get a routable placement (all in `scripts/place_pcb.py` unless noted):
+- **Both buck regulators are fixed, hand-designed cells again** (`buck()`, `BUCK_CELLS`). The search left their input capacitors, catch diode and inductor 6 to 20 mm from the IC, and the router then could not lay the 1 mm supply tracks. In the cell the input capacitor, VIN, SW and the diode form one loop directly above the IC, the bootstrap capacitor sits between BOOT and SW, and the inductor and output capacitors follow to the right. U4 (modem supply) is at (58, 47.5), U2 (3.3 V) at (58, 64.5). The search holds these parts still.
+- **Part-free channels** (`CHANNELS`): strips below and on both sides of the processor module and between the modem and the USB socket that the search must keep empty, so the pin rows can be escaped. Before this, the clock chip and a capacitor boxed in the module's left pin column.
+- The unfiltered corner is `DIRTY = (0, 40, 46, 74)`; its parts must sit inside `DIRTY_AREA`.
+- `scripts/route_pcb.py`: a pad that could not be reached is no longer used as the aiming point for the rest of its net; a net whose starting pad is shut in starts from another pad; the run stops after the heavy-net phase if more than 3 heavy supply connections fail (that is a placement fault, `--carry-on` overrides); each phase prints the elapsed time. A full run takes 10 to 17 minutes.
+
+Result on `e39logger.kicad_pcb`: 120 x 74 mm, 204 footprints, 2,916 track pieces, 1,116 vias (843 on ground). The router left 3 connections open (USB D- at the socket's second pin, one 3.3 V pad of the IMU, the LED pin); the supply pour steps left 4 more where a pour replaced a track. All were closed: the USB pin by a via beside the pad and a 2 mm link on layer 3, the rest by `route_pcb.py --join --keep`. That mode laid 32 vias within 0.5 mm of an existing via of the same net; each pair was merged into one afterwards. Isolation gap: 1.0 mm wide, 82 mm long, 26 ground vias added along its clean side (7 spots already had one, 9 are blocked by tracks crossing the gap). Ground stitching is on a 3 mm grid.
+
+Rule check (KiCad 10, all severities): 0 open connections, no short, clearance or courtyard finding. Left: 2 thermal-relief notes (ground pad 9 of U4 on layer 3 and pad 6 of J1 on layer 4; both pads are joined to the ground planes on layers 2 and 5) and 2 silkscreen-to-edge notes from the USB socket's own outline, which overhangs the edge by design. The earlier 126 mm board had 4 thermal-relief notes, 8 dangling vias and about 150 silkscreen notes.
+
+Known loose ends: the two headers J1 and J8 have no 3D model, so they show as outlines in the renders. `finish_pcb.py` without `--stitch` must not be run after the supply pour steps: its tidy pass removes track ends that finish on a pour (it took 211 pieces and opened 10 connections when tried; that run was discarded). The production files in `fab/` are from the earlier layout.
 

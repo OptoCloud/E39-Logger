@@ -1,7 +1,7 @@
 # e39logger: project plan
 
 Bus logger for a BMW E39 520i (2003, M54 engine), built around an ESP32-S3.
-Status: schematic captured and passing the electrical rules check, parts placed on a 126 x 74 mm six-layer board, routed by script with no design rule errors, supplies on layer 4, production files generated in `fab/jlcpcb/`. Not reviewed by a person, the validation gates are open, and nothing has been released for fabrication. Date: 2026-12-08.
+Status: schematic captured and passing the electrical rules check, parts placed on a 120 x 74 mm six-layer board (re-laid 2026-12-12, was 126 x 74), routed by script with no design rule errors, supplies on layer 4. The production files in `fab/jlcpcb/` are from the earlier layout and have not been regenerated. Not reviewed by a person, the validation gates are open, and nothing has been released for fabrication. Date: 2026-12-08.
 
 ## 1. Goal
 
@@ -45,7 +45,7 @@ sleeps on the battery without draining it, and cannot disturb the car.
 | Parts | AEC-Q qualified where such parts exist. ESP32, GPS and LTE modules are not qualified. |
 | Live view | Wi-Fi access point with built-in web dashboard, SavvyCAN-compatible stream over Wi-Fi and USB |
 | Connector | One automotive header for power, ground and buses. USB-C for flashing and debug. |
-| Board | 6 layers, 126 x 74 mm, machine assembled (JLCPCB), parts on one side (decided 2026-12-07, see `docs/design-decisions.md`) |
+| Board | 6 layers, 120 x 74 mm (126 x 74 until the fuse holders were removed, 2026-12-12), machine assembled (JLCPCB), parts on one side (decided 2026-12-07, see `docs/design-decisions.md`) |
 
 ### Rules for choosing parts (set by the owner)
 
