@@ -25,3 +25,6 @@ fp-lib-table text eol=lf
 # Generated text that is useless to diff line by line
 *.wrl -diff
 *.svg -diff
+
+# Shown in the README: GitHub does not render LFS files there, so this one stays an ordinary file
+docs/renders/render-top.png -filter binary
